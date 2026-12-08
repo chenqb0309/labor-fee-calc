@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chenqb0309.github.io/labor-fee-calc/sitemap.xml
