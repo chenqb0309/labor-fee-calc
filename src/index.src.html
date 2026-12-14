@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勞報單計算器｜執行業務報酬、兼職薪資的扣繳與二代健保（2026 現行費率）</title>
+<meta name="description" content="輸入給付金額，立刻算出執行業務報酬（9B）或兼職薪資要扣多少所得稅、多少二代健保補充保費，以及實領金額。含 20,000 元免扣門檻、2.11% 費率與最低工資起扣點說明。">
+<link rel="canonical" href="https://chenqb0309.github.io/labor-fee-calc/">
+<meta property="og:title" content="勞報單計算器：執行業務報酬與兼職薪資">
+<meta property="og:description" content="輸入給付金額，算出所得稅扣繳、二代健保補充保費與實領金額。2026 現行費率。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chenqb0309.github.io/labor-fee-calc/">
+<style>
+:root{
+  --bg:#f7f8fa; --card:#fff; --ink:#15181d; --muted:#5b6472;
+  --line:#e4e7ec; --accent:#1f5eff; --ok:#0f7b4f; --warn:#8a5a00;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:32px 20px 72px}
+h1{font-size:26px;line-height:1.35;margin:0 0 8px;letter-spacing:-.2px}
+.lead{color:var(--muted);margin:0 0 28px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+input[type=number]{width:100%;font-size:22px;padding:12px 14px;border:1px solid var(--line);
+  border-radius:10px;font-variant-numeric:tabular-nums;background:#fff;color:var(--ink)}
+input[type=number]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.mode{border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;
+  cursor:pointer;font-size:14px;background:#fff}
+.mode input{display:none}
+.mode small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.mode.on{border-color:var(--accent);background:#eef3ff;color:var(--accent);font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;
+  font-size:13px;cursor:pointer;color:var(--muted)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfcfe}
+.box .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+.box .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.box.net{background:#f2f8f4;border-color:#cfe6da}
+.box.net .v{color:var(--ok)}
+.rule{font-size:13px;color:var(--muted);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.rule b{color:var(--ink);font-weight:600}
+h2{font-size:17px;margin:32px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;
+  border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#fafbfc;font-weight:600;color:var(--muted);font-size:13px}
+tr:last-child td{border-bottom:none}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+ul{padding-left:20px;color:var(--muted);font-size:14px}
+li{margin-bottom:6px}
+a{color:var(--accent)}
+.note{background:#fffdf5;border:1px solid #f0e6c8;border-radius:10px;padding:14px;
+  font-size:13px;color:var(--warn);margin-top:18px}
+footer{margin-top:36px;font-size:12px;color:var(--muted);line-height:1.8}
+@media (max-width:560px){
+  .results{grid-template-columns:1fr}
+  .modes{grid-template-columns:1fr}
+  h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>勞報單計算器：執行業務報酬與兼職薪資</h1>
+  <p class="lead">輸入給付金額，算出要扣多少所得稅、多少二代健保補充保費，以及對方實際領到多少。費率依 2026 年（民國 115 年）現行規定。</p>
+
+  <div class="card">
+    <label>所得類別</label>
+    <div class="modes" id="modes">
+      <label class="mode on" data-mode="exec">執行業務報酬<small>9B 講師費、顧問費</small></label>
+      <label class="mode" data-mode="royalty">稿費、版稅<small>適用 18 萬免稅額</small></label>
+      <label class="mode" data-mode="side">兼職薪資<small>非每月給付、工讀</small></label>
+    </div>
+
+    <label for="amt">給付金額（新台幣）</label>
+    <input id="amt" type="number" inputmode="numeric" min="0" step="1" value="30000" aria-describedby="hint">
+    <div class="chips">
+      <span class="chip" data-amt="20000">20,000</span>
+      <span class="chip" data-amt="30000">30,000</span>
+      <span class="chip" data-amt="50000">50,000</span>
+      <span class="chip" data-amt="100000">100,000</span>
+    </div>
+
+    <div class="results" aria-live="polite">
+      <div class="box"><div class="k">所得稅扣繳</div><div class="v" id="v-w">0</div></div>
+      <div class="box"><div class="k">二代健保補充保費</div><div class="v" id="v-n">0</div></div>
+      <div class="box net"><div class="k">對方實領</div><div class="v" id="v-net">0</div></div>
+    </div>
+
+    <div class="rule" id="rule"></div>
+  </div>
+
+  <h2>起扣門檻一覽</h2>
+  <table>
+    <tr><th>項目</th><th>門檻</th><th class="n">費率</th></tr>
+    <tr><td>執行業務報酬所得稅扣繳</td><td>應扣繳稅額超過 2,000 元才需扣（即給付達 20,001 元）</td><td class="n">10%</td></tr>
+    <tr><td>兼職薪資所得稅扣繳</td><td>應扣繳稅額超過 2,000 元才需扣（即給付達 40,001 元）</td><td class="n">5%</td></tr>
+    <tr><td>補充保費－執行業務收入</td><td>單次給付達 20,000 元</td><td class="n">2.11%</td></tr>
+    <tr><td>補充保費－兼職所得</td><td>單次給付達當年度最低工資（115 年 29,500 元）</td><td class="n">2.11%</td></tr>
+  </table>
+
+  <h2>常見誤解</h2>
+  <ul>
+    <li>「沒超過 2 萬就不用管」——不對。免扣繳只是不用先扣稅，<strong>每年 1 月底前仍須申報免扣繳憑單</strong>。</li>
+    <li>「補充保費只扣超過門檻的部分」——不對。達到門檻就以<strong>全額</strong>計算，不是差額。</li>
+    <li>「執行業務和兼職薪資算法一樣」——不對。所得稅扣繳率 10% 對 5%，補充保費起扣點也不同。</li>
+  </ul>
+
+  <div class="note">
+    本工具為試算輔助，不構成稅務或法律意見。實際扣繳金額、免扣標準與申報義務，以給付時之法令、主管機關解釋及個案事實為準；申報前建議向所在地國稅局或記帳士確認。
+  </div>
+
+  <h2>延伸閱讀</h2>
+  <ul>
+    <li><a href="/labor-fee-calc/executive-remuneration/">執行業務所得 9B：扣繳 10% 與 2 萬元免扣門檻</a></li>
+    <li><a href="/labor-fee-calc/part-time-nhi/">兼職薪資：二代健保門檻是最低工資，不是 2 萬元</a></li>
+    <li><a href="/labor-fee-calc/fee-exemption-180k/">稿費 18 萬免稅額：免稅，不等於免扣繳</a></li>
+  </ul>
+
+  <footer>
+    法源：各類所得扣繳率標準第 2 條、第 13 條；薪資所得扣繳辦法第 6 條；全民健康保險補充保險費相關規定（費率 2.11%，110/1/1 起）。<br>
+    最低工資：115 年 1 月 1 日起月薪 29,500 元、時薪 196 元（勞動部）。
+  </footer>
+</div>
+
+<script src="calc.js"></script>
+<script>
+(function () {
+  var mode = 'exec';
+  var amtEl = document.getElementById('amt');
+  var vW = document.getElementById('v-w'), vN = document.getElementById('v-n'),
+      vNet = document.getElementById('v-net'), ruleEl = document.getElementById('rule');
+
+  function fmt(n) { return Math.round(n).toLocaleString('zh-TW'); }
+
+  function render() {
+    var amount = Math.max(0, Number(amtEl.value) || 0);
+    var r = LaborFee.calc(amount, mode, LaborFee.MIN_WAGE[115]);
+    vW.textContent = fmt(r.withholding);
+    vN.textContent = fmt(r.nhi);
+    vNet.textContent = fmt(r.net);
+    var html = '<b>所得稅：</b>' + r.withholdingRule + '<br>' +
+               '<b>補充保費：</b>' + r.nhiRule;
+    if (r.notes && r.notes.length) {
+      html += '<br><b>注意：</b>' + r.notes[0];
+    }
+    ruleEl.innerHTML = html;
+  }
+
+  document.getElementById('modes').addEventListener('click', function (e) {
+    var el = e.target.closest('.mode');
+    if (!el) return;
+    mode = el.dataset.mode;
+    Array.prototype.forEach.call(document.querySelectorAll('.mode'), function (m) {
+      m.classList.toggle('on', m === el);
+    });
+    render();
+  });
+
+  document.querySelectorAll('.chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      amtEl.value = c.dataset.amt;
+      render();
+    });
+  });
+
+  amtEl.addEventListener('input', render);
+  render();
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "勞報單計算器",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-Hant",
+  "description": "計算執行業務報酬與兼職薪資的所得稅扣繳、二代健保補充保費與實領金額。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" }
+}
+</script>
+<script>/* 極簡頁面計數（hits.sh，無需帳號）：只送出請求，不收集任何使用者資料 */
+(function(){try{var i=new Image();i.src='https://hits.sh/chenqb0309.github.io/labor-fee-calc.svg?_='+Date.now();}catch(e){}})();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "執行業務報酬多少錢以下免扣繳？",
+     "acceptedAnswer": {"@type": "Answer", "text": "依各類所得扣繳率標準第 13 條，境內居住者每次應扣繳稅額不超過 2,000 元者免予扣繳。按 10% 回推，給付金額 20,000 元以下免扣，但仍須列單申報。"}},
+    {"@type": "Question", "name": "二代健保補充保費門檻是多少？",
+     "acceptedAnswer": {"@type": "Answer", "text": "執行業務收入單次給付達 20,000 元即扣取 2.11%，單次以 1,000 萬元為上限；兼職所得則以當年度最低工資為門檻，115 年為 29,500 元。"}},
+    {"@type": "Question", "name": "免扣繳是不是就不用申報？",
+     "acceptedAnswer": {"@type": "Answer", "text": "不是。免扣繳只是不用先扣稅，付款方每年 1 月底前仍須申報免扣繳憑單。"}},
+    {"@type": "Question", "name": "補充保費是只算超過門檻的部分嗎？",
+     "acceptedAnswer": {"@type": "Answer", "text": "不是。達到門檻後以給付全額計算 2.11%，不是只計算超過門檻的差額。"}}
+  ]
+}
+</script>
+</body>
+</html>
